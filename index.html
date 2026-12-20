@@ -181,6 +181,74 @@
     .now-body { grid-template-columns: 1fr; }
     .now-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
   }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 600px) {
+    body { padding: 14px 12px 40px; }
+    header { margin-bottom: 14px; }
+    .actions { width: 100%; gap: 8px; }
+    .actions .seg { flex: 1 1 auto; }
+    .actions .seg button { flex: 1 1 auto; padding: 10px 12px; }
+    .actions > button { flex: 0 0 auto; padding: 10px 12px; }
+    #stationSeg { flex-basis: 100%; }
+    #stationSeg button { flex: 1 1 0; }
+
+    /* tabs: one row you can swipe sideways */
+    .tab-long { display: none; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; gap: 0 22px; margin-inline: -12px; padding-inline: 12px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { white-space: nowrap; flex: 0 0 auto; font-size: 0.95rem; }
+
+    /* Historic data sub-views: a 2 x 2 grid of buttons */
+    .hist-nav { display: grid; grid-template-columns: 1fr 1fr; }
+    .hist-nav button { padding: 11px 10px; }
+    .hist-nav button:nth-child(odd) { border-right: 1px solid var(--line); }
+    .hist-nav button:nth-child(n+3) { border-top: 1px solid var(--line); }
+
+    .panel { padding: 16px; }
+
+    /* date controls: the picker on top, then Previous | Next, then the jump button */
+    .raw-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .raw-controls .date-field { grid-column: 1 / -1; order: -1; justify-content: space-between; }
+    .raw-controls .date-field input { flex: 1; min-width: 0; max-width: 14em; }
+    .raw-controls button { padding: 10px 8px; }
+    .raw-controls button:last-child { grid-column: 1 / -1; }
+
+    /* raw table */
+    .table-wrap { max-height: 65vh; }
+    table.raw { font-size: 0.8rem; }
+    .raw th, .raw td { padding: 6px 9px; }
+
+    .chart-head { flex-wrap: wrap; gap: 4px 12px; }
+    .chart-legend { flex-wrap: wrap; }
+  }
+  @media (max-width: 900px) {
+    /* cards: one column, each row is a label and value with the time or date underneath */
+    .mon-cards, .season-cards { gap: 12px; }
+    .stats-table, .stats-table tbody { display: block; max-width: none; }
+    .stats-table thead { display: none; }
+    .stats-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; border-top: 1px solid var(--line); padding: 9px 0; }
+    .stats-table tbody tr:first-child { border-top: 0; }
+    .stats-table tbody th, .stats-table tbody td { border: 0; padding: 0; }
+    .mon-cards .stats-table tbody th, .stats-table tbody th { white-space: normal; }
+    .stats-table td.v { font-size: 1.1rem; }
+    .stats-table td.t, .mon-cards .stats-table td.t { grid-column: 1 / -1; white-space: normal; color: var(--muted); font-size: 0.84rem; padding-top: 1px; text-align: left; }
+    .stats-table td.t.empty { display: none; }
+    .season-cards .stats-table th, .season-cards .stats-table td { padding: 0; }
+
+    /* the year table keeps its columns and scrolls sideways, with the month name pinned */
+    .year-table { display: table; font-size: 0.88rem; }
+    .year-table thead { display: table-header-group; }
+    .year-table tbody { display: table-row-group; }
+    .year-table tbody tr { display: table-row; border: 0; padding: 0; }
+    .year-table tbody th, .year-table tbody td, .year-table tfoot th, .year-table tfoot td { border-top: 1px solid var(--line); padding: 10px 8px; }
+    .year-table thead th { padding: 9px 8px; }
+    .year-table tbody th, .year-table thead th:first-child, .year-table tfoot th { position: sticky; left: 0; background: var(--card); z-index: 1; }
+
+  }
+  @media (max-width: 600px) {
+    .mon-cards, .season-cards { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (prefers-reduced-motion: reduce) { .compass .needle { transition: none; } }
 </style>
 </head>
@@ -206,7 +274,7 @@
 <nav class="tabs" role="tablist" aria-label="Data views">
   <button type="button" role="tab" id="tabCurrent" data-view="current" aria-selected="true">Current weather</button>
   <button type="button" role="tab" id="tabHistoric" data-view="historic" aria-selected="false">Historic data</button>
-  <button type="button" role="tab" id="tabClimate" data-view="climate" aria-selected="false">Climatological averages</button>
+  <button type="button" role="tab" id="tabClimate" data-view="climate" aria-selected="false">Climatological<span class="tab-long"> averages</span></button>
 </nav>
 
 <div id="viewCurrent" role="tabpanel" aria-labelledby="tabCurrent">
@@ -369,9 +437,9 @@ const CONFIG = {
     {
       name: "St. Bernard's",
       historyId: "stbernards",
-      applicationKey: "FDE0439C99A039989480E47DB05D1E8C",
-      apiKey: "909da748-7107-49b0-8345-2860fa22ac48",
-      mac: "48:F6:EE:A6:9F:68",
+      applicationKey: "PASTE_APPLICATION_KEY_2",
+      apiKey: "PASTE_API_KEY_2",
+      mac: "AA:BB:CC:DD:EE:00",
       wuStationId: "PASTE_WU_STATION_ID_2",
       wuApiKey: "PASTE_WU_API_KEY_2"
     }
@@ -1357,8 +1425,15 @@ function dayMsg(text) {
   $("dayStatus").textContent = text;
 }
 
+function dayTable(rows) {
+  const body = rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="v">${esc(r.value)}</td><td class="t${r.time ? "" : " empty"}">${esc(r.time || "—")}</td></tr>`).join("");
+  return `<table class="stats-table"><thead><tr><th>Measure</th><th>Value</th><th>Time</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+const dayLabelOf = dateVal => new Date(dateVal + "T00:00:00").toLocaleDateString([], { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+// Live readings (today, or when there is no history file)
 function renderDayStats(data, dateVal) {
-  const dayLabel = new Date(dateVal + "T00:00:00").toLocaleDateString([], { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const dayLabel = dayLabelOf(dateVal);
   if (!data.times.length || !data.stats) {
     dayMsg(`No data was found for ${dayLabel}${data.source ? " from " + data.source : ""}.`);
     return;
@@ -1366,28 +1441,38 @@ function renderDayStats(data, dateVal) {
   const isToday = dateVal === $("dayDate").max;
   const label = data.label || { "5min": "5-minute", "30min": "30-minute", "4hour": "4-hour" }[data.cycle] || "";
   $("dayStatus").textContent = `${dayLabel}${isToday ? " (so far)" : ""}: ${data.times.length} readings${label ? " at " + label + " intervals" : ""} from ${data.source}.`;
-  const body = data.stats.filter(r => !r.hidden).map(r =>
-    `<tr><th scope="row">${esc(r.label)}</th><td class="v">${esc(r.value)}</td><td class="t">${esc(r.time || "\u2014")}</td></tr>`).join("");
-  $("dayStats").innerHTML = "";
-  $("dayStatus").textContent = text;
+  $("dayStats").innerHTML = dayTable(data.stats.filter(r => !r.hidden));
+  showDayChart(data, dateVal);
 }
 
-function renderDayStats(data, dateVal) {
-  const dayLabel = new Date(dateVal + "T00:00:00").toLocaleDateString([], { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-  if (!data.times.length || !data.stats) {
-    dayMsg(`No data was found for ${dayLabel}${data.source ? " from " + data.source : ""}.`);
-    return;
-  }
-  const isToday = dateVal === $("dayDate").max;
-  const label = data.label || { "5min": "5-minute", "30min": "30-minute", "4hour": "4-hour" }[data.cycle] || "";
-  $("dayStatus").textContent = `${dayLabel}${isToday ? " (so far)" : ""}: ${data.times.length} readings${label ? " at " + label + " intervals" : ""} from ${data.source}.`;
-  const body = data.stats.filter(r => !r.hidden).map(r =>
-    `<tr><th scope="row">${esc(r.label)}</th><td class="v">${esc(r.value)}</td><td class="t">${esc(r.time || "\u2014")}</td></tr>`).join("");
-  const note = data.source === "Weather Underground"
-    ? "Highs and lows use the high and low recorded within each reading. Humidex and wind chill are calculated from each reading's average temperature, dew point and wind speed."
-    : `Highs and lows come from the station's ${label || "logged"} readings, so a brief peak between two readings can be missed. Humidex and wind chill are calculated from those readings.`;
-  $("dayStats").innerHTML = `<table class="stats-table"><thead><tr><th>Measure</th><th>Value</th><th>Time</th></tr></thead><tbody>${body}</tbody></table>`;
-  showDayChart(data, dateVal);
+// A finished day from the saved history file: the same table, built from the stored record
+function recordRows(rec) {
+  const R = recordToDay(rec).rows, imp = prefs.units === "imperial", dp = imp ? 2 : 1;
+  const one = (label, digits, o = {}) => {
+    const r = R[label];
+    if (!r) return { label, value: o.missing || "--", time: "" };
+    return { label, value: r.num.toFixed(digits) + (r.unit ? " " + r.unit : ""), time: (o.noTimeAtZero && r.num <= 0) || r.ts == null ? "" : fmtTime(r.ts) };
+  };
+  const pt = rec.r && rec.r.pt, pr = R["Total precipitation"];
+  const total = pr ? { label: "Total precipitation", value: pr.num.toFixed(dp) + (pr.unit ? " " + pr.unit : ""),
+    time: pt && pt[0] > 0 && pt[1] != null ? (pt[1] === pt[2] ? fmtTime(pt[1]) : `${fmtTime(pt[1])} to ${fmtTime(pt[2])}`) : "" }
+    : { label: "Total precipitation", value: "--", time: "" };
+  const ws = R["Average wind speed"];
+  return [
+    one("Daily high", 1), one("Daily low", 1),
+    one("Maximum humidex", 0, { missing: "N/A" }), one("Minimum wind chill", 0, { missing: "N/A" }),
+    one("Highest dew point", 1), one("Lowest dew point", 1),
+    one("Highest relative humidity", 0), one("Lowest relative humidity", 0),
+    { label: "Average wind speed", value: ws ? ws.num.toFixed(1) + " " + ws.unit : "--", time: "whole day" },
+    one("Maximum barometric pressure", imp ? 2 : 1), one("Minimum barometric pressure", imp ? 2 : 1),
+    one("Maximum wind gust", 1), one("Maximum UV index", 1, { noTimeAtZero: true }),
+    total, one("Highest rainfall rate", dp, { noTimeAtZero: true })
+  ];
+}
+
+function renderDayRecord(rec, dateVal) {
+  $("dayStatus").textContent = `${dayLabelOf(dateVal)}: from ${rec.s === "W" ? "Weather Underground" : "Ecowitt"} readings saved in the history file.`;
+  $("dayStats").innerHTML = dayTable(recordRows(rec));
 }
 
 let dayReq = 0;
@@ -1398,6 +1483,17 @@ async function loadDayStats() {
   const c = getCfg(), my = ++dayReq;
   if (!c.proxyUrl && (placeholder(c.applicationKey) || placeholder(c.apiKey) || !c.apiKey || !c.applicationKey) || placeholder(c.mac) || !c.mac) {
     dayMsg("Add this station's application key, API key and MAC address in CONFIG to load its data.");
+    return;
+  }
+  const hist = dateVal < $("dayDate").max ? await loadHistoryFile() : null;
+  if (my !== dayReq) return;
+  if (hist && dateVal <= hist.last) {                // a finished day the history file covers: no API request for the table
+    const rec = hist.get(dateVal);
+    $("dayChartBox").hidden = true;
+    if (!rec || rec.none) { dayMsg(`No data was found for ${dayLabelOf(dateVal)}.`); return; }
+    renderDayRecord(rec, dateVal);
+    // The chart needs the day's individual readings, which the file doesn't hold, so it is fetched after the table is up
+    ensureDay(dateVal).then(data => { if (my === dayReq) showDayChart(data, dateVal); }).catch(() => {});
     return;
   }
   if (!rawCache[`${prefs.station}|${prefs.units}|${dateVal}`]) dayMsg("Loading...");
@@ -1511,21 +1607,25 @@ async function monthDays(monthVal, onProgress, isStale) {
   const [y, mo] = monthVal.split("-").map(Number);
   const last = new Date(y, mo, 0).getDate();
   const todayStr = $("rawDate").max, minStr = $("rawDate").min || "0000-00-00";
+  const hist = await loadHistoryFile();
   const dates = [];
   for (let i = 1; i <= last; i++) {
     const ds = `${monthVal}-${String(i).padStart(2, "0")}`;
-    if (ds <= todayStr && ds >= minStr) dates.push(ds);
+    // with the history file, only its finished days are used: nothing is asked of Ecowitt or Weather Underground
+    if (ds <= todayStr && ds >= minStr && (!hist || (ds < todayStr && ds <= hist.last))) dates.push(ds);
   }
   const days = [];
-  const hist = await loadHistoryFile();
   let next = 0, done = 0, failed = 0, firstErr = null;
   async function worker() {
     while (next < dates.length && !(isStale && isStale())) {      // stop if another month was picked
       const ds = dates[next++];
       let ok = false;
-      const rec = hist && ds < todayStr ? hist.get(ds) : null;       // 1. the saved history file
-      if (rec) { if (!rec.none) days.push(recordToDay(rec)); ok = true; }
-      else if (hist && ds < todayStr && ds <= hist.last) ok = true;   // inside the file's range but not in it: no data (the nightly run retries it), so don't ask the API
+      if (hist) {                                                   // the saved history file is the only source
+        const rec = hist.get(ds);
+        if (rec && !rec.none) days.push(recordToDay(rec));
+        onProgress(++done, dates.length, days);
+        continue;
+      }
       const saved = !ok && ds < todayStr ? loadSavedDay(ds) : null;  // 2. what this browser has seen before       // finished days are remembered between visits
       if (saved) { days.push(saved); ok = true; }
       for (let attempt = 1; attempt <= 3 && !ok; attempt++) {     // retry, in case the service said "too many requests"
@@ -1549,14 +1649,14 @@ async function monthDays(monthVal, onProgress, isStale) {
   }
   await Promise.all([worker(), worker()]);
   days.sort((a, b) => a.date < b.date ? -1 : 1);
-  return { days, failed, firstErr, expected: dates.length };
+  return { days, failed, firstErr, expected: dates.length, through: hist ? hist.last : "" };
 }
 
 const fmtDay = ds => new Date(ds + "T00:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 const fmtTs = ts => ts == null ? "" : `${fmtDay(dateStr(new Date(ts)))}, ${fmtTime(ts)}`;
 
 function monCard(title, rows, note, noWhen) {
-  const body = rows.map(r => `<tr><th scope="row">${esc(r[0])}</th><td class="v">${esc(r[1])}</td>${noWhen ? "" : `<td class="t">${esc(r[2] || "—")}</td>`}</tr>`).join("");
+  const body = rows.map(r => `<tr><th scope="row">${esc(r[0])}</th><td class="v">${esc(r[1])}</td>${noWhen ? "" : `<td class="t${r[2] ? "" : " empty"}">${esc(r[2] || "—")}</td>`}</tr>`).join("");
   return `<section class="panel"><h2 class="panel-title">${esc(title)}</h2>` +
     `<table class="stats-table"><thead><tr><th>Measure</th><th>Value</th>${noWhen ? "" : "<th>When</th>"}</tr></thead><tbody>${body}</tbody></table>` +
     (note ? `<p class="stats-note">${esc(note)}</p>` : "") + `</section>`;
@@ -1607,6 +1707,10 @@ function renderMonth(res, monthVal, progress) {
   const dwHi = days.map(d => ({ d, r: num(d, "Highest dew point") })).filter(x => x.r);
   const dwLo = days.map(d => ({ d, r: num(d, "Lowest dew point") })).filter(x => x.r);
   const maxDw = pick(dwHi, (a, b) => a > b), minDw = pick(dwLo, (a, b) => a < b);
+  const pHi = days.map(d => ({ d, r: num(d, "Maximum barometric pressure") })).filter(x => x.r);
+  const pLo = days.map(d => ({ d, r: num(d, "Minimum barometric pressure") })).filter(x => x.r);
+  const maxP = pick(pHi, (a, b) => a > b), minP = pick(pLo, (a, b) => a < b);
+  const pDp = prefs.units === "imperial" ? 2 : 1, p1 = x => x.r.num.toFixed(pDp) + (x.r.unit ? " " + x.r.unit : "");
   const extremeRows = [
     ["Highest temperature", maxHi ? t1(maxHi.r.num) : "--", when(maxHi)],
     ["Lowest temperature", minLo ? t1(minLo.r.num) : "--", when(minLo)],
@@ -1615,7 +1719,9 @@ function renderMonth(res, monthVal, progress) {
     ["Highest dew point", maxDw ? t1(maxDw.r.num) : "--", when(maxDw)],
     ["Lowest dew point", minDw ? t1(minDw.r.num) : "--", when(minDw)],
     ["Highest humidex", maxHx ? String(Math.round(maxHx.r.num)) : "--", when(maxHx)],
-    ["Lowest wind chill", minWc ? String(Math.round(minWc.r.num)) : "--", when(minWc)]
+    ["Lowest wind chill", minWc ? String(Math.round(minWc.r.num)) : "--", when(minWc)],
+    ["Highest pressure", maxP ? p1(maxP) : "--", when(maxP)],
+    ["Lowest pressure", minP ? p1(minP) : "--", when(minP)]
   ];
 
   const rain = days.map(d => ({ d, r: num(d, "Total precipitation") })).filter(x => x.r);
@@ -1656,7 +1762,8 @@ function renderMonth(res, monthVal, progress) {
 
   const isCurrent = monthVal === $("monDate").max;
   const missing = res.expected - days.length;
-  $("monStatus").textContent = `${title}${isCurrent ? " (so far)" : ""}: ${days.length} of ${res.expected} days loaded` +
+  const upTo = isCurrent && res.through ? `, through ${fmtDay(res.through)}` : "";
+  $("monStatus").textContent = `${title}${isCurrent ? " (so far" + upTo + ")" : ""}: ${days.length} of ${res.expected} days loaded` +
     (res.failed ? `, ${res.failed} failed to load${res.firstErr ? " (" + res.firstErr.message + ")" : ""}` : "") + (!progress && missing - res.failed > 0 ? `, ${missing - res.failed} with no data` : "") + (progress ? `. Still loading (${progress})...` : ".");
   $("monCards").innerHTML = monCard("Temperature", tempRows, "", true) +
     monCard("Extremes", extremeRows) +
@@ -1775,6 +1882,9 @@ function renderYearCards(rows) {
   const pick = (list, better) => list.reduce((b, x) => (b === null || better(x.r.num, b.r.num) ? x : b), null);
   const hi = col("Daily high"), lo = col("Daily low"), dH = col("Highest dew point"), dL = col("Lowest dew point");
   const hx = col("Maximum humidex"), wc = col("Minimum wind chill");
+  const pH = col("Maximum barometric pressure"), pL = col("Minimum barometric pressure");
+  const pDp = imp ? 2 : 1, pU = (pH[0] && pH[0].r.unit) || (pL[0] && pL[0].r.unit) || "";
+  const p1 = n => n.toFixed(pDp) + (pU ? " " + pU : "");
   const tU = (hi[0] && hi[0].r.unit) || (lo[0] && lo[0].r.unit) || "";
   const t1 = n => n.toFixed(1) + (tU ? " " + tU : "");
   const when = x => x ? fmtTs(x.r.ts) : "";
@@ -1785,7 +1895,8 @@ function renderYearCards(rows) {
     ["Highest temperature", ...mx(hi)], ["Lowest temperature", ...mn(lo)],
     ["Lowest daily high", ...mn(hi)], ["Highest daily low", ...mx(lo)],
     ["Highest dew point", ...mx(dH)], ["Lowest dew point", ...mn(dL)],
-    ["Highest humidex", ...mx(hx, whole)], ["Lowest wind chill", ...mn(wc, whole)]
+    ["Highest humidex", ...mx(hx, whole)], ["Lowest wind chill", ...mn(wc, whole)],
+    ["Highest pressure", ...mx(pH, p1)], ["Lowest pressure", ...mn(pL, p1)]
   ];
   // Day counts are based on each day's high. The limits are in Celsius, so they are converted for Imperial.
   const lim = c => imp ? c * 9 / 5 + 32 : c;
@@ -2088,6 +2199,8 @@ function renderClimateMore(allDays, todayStr) {
   const unit = (allDays[0] && allDays[0].unit) || "";
   const t1 = n => n.toFixed(1) + (unit ? " " + unit : "");
   const whole = n => String(Math.round(n));
+  const pRow = allDays.map(d => d.rows["Maximum barometric pressure"]).find(Boolean);
+  const p1 = n => n.toFixed(prefs.units === "imperial" ? 2 : 1) + (pRow && pRow.unit ? " " + pRow.unit : "");
   const best = (get, better, fmt) => {
     let b = null;
     allDays.forEach(d => { const r = get(d); if (r && Number.isFinite(r.num) && (!b || better(r.num, b.r.num))) b = { d, r }; });
@@ -2099,7 +2212,8 @@ function renderClimateMore(allDays, todayStr) {
   const records = [
     ["Highest temperature", ...best(hiRow, gt, t1)], ["Lowest temperature", ...best(loRow, lt, t1)],
     ["Highest dew point", ...best(rowOf("Highest dew point"), gt, t1)], ["Lowest dew point", ...best(rowOf("Lowest dew point"), lt, t1)],
-    ["Highest humidex", ...best(rowOf("Maximum humidex"), gt, whole)], ["Lowest wind chill", ...best(rowOf("Minimum wind chill"), lt, whole)]
+    ["Highest humidex", ...best(rowOf("Maximum humidex"), gt, whole)], ["Lowest wind chill", ...best(rowOf("Minimum wind chill"), lt, whole)],
+    ["Highest pressure", ...best(rowOf("Maximum barometric pressure"), gt, p1)], ["Lowest pressure", ...best(rowOf("Minimum barometric pressure"), lt, p1)]
   ];
 
   // Freeze dates, year by year. A year's spring (Jan to Jun) or fall (Jul to Dec) only counts when that period is over
